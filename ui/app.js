@@ -82,7 +82,6 @@ function selectView(view) {
   state.view = view;
   $("library").hidden = view !== "library";
   $("activity").hidden = view !== "activity";
-  $("page-label").textContent = view === "library" ? "Cursos" : "Actividad";
   document.querySelectorAll(".nav-button").forEach((element) => {
     const active = element.dataset.view === view;
     element.classList.toggle("current", active);
@@ -424,7 +423,7 @@ function finishJob() {
 }
 
 $("address").value = remembered("address") || $("address").value;
-$("target").value = remembered("target");
+$("target").value = remembered("target") || "C:\\Users\\jorge\\Downloads\\";
 $("search").addEventListener("input", renderCourses);
 $("select-visible").addEventListener("change", (event) => {
   const checked = event.target.checked;

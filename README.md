@@ -18,7 +18,7 @@ Moodle Downloader es una app de escritorio para **guardar en tu PC los materiale
 1. Inicia sesión en tu aula virtual en Edge o Chrome con tu propia cuenta.
 2. Presiona **F12** y abre **Aplicación → Almacenamiento → Cookies**. Selecciona el dominio de tu aula, busca la fila **MoodleSession** y copia su **valor**. Trátalo como una credencial y pégalo únicamente en la app.
 3. En Moodle Downloader, revisa la dirección HTTPS de tu aula, pega el valor y pulsa **Conectar y ver cursos**. La dirección inicial es la del aula virtual del ITLA y puedes cambiarla.
-4. En **Carpeta de descargas**, pulsa **Elegir carpeta** y selecciona dónde guardar los materiales.
+4. En **Configuraciones**, en la barra lateral, puedes usar **Elegir carpeta** para cambiar la carpeta de descargas.
 5. En **Mis cursos**, abre un curso y usa **Guardar** para descargar una actividad o **Descargar curso** para respaldarlo completo. Para un lote, marca varios cursos y pulsa **Descargar selección**.
 6. Abre **Actividad → Registro** para ver los archivos guardados y las incidencias. Si una sesión caduca, vuelve a iniciar sesión en el navegador y copia un valor nuevo de **MoodleSession**.
 

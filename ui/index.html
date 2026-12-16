@@ -15,19 +15,24 @@
         <button class="nav-button current" data-view="library" aria-current="page"><span class="icon icon-grid" aria-hidden="true"></span>Cursos</button>
         <button class="nav-button" data-view="activity"><span class="icon icon-clock" aria-hidden="true"></span>Actividad</button>
       </nav>
+      <section class="settings-panel" aria-labelledby="settings-title">
+        <h2 id="settings-title">Configuraciones</h2>
+        <label for="target">Carpeta de descargas</label>
+        <input id="target" placeholder="Selecciona una carpeta" spellcheck="false">
+        <div class="destination-actions">
+          <button id="choose-folder" class="plain-light" type="button">Elegir carpeta</button>
+          <button id="open-folder" class="plain-light" type="button">Abrir</button>
+        </div>
+      </section>
       <div class="session-panel">
         <div class="session-line"><span id="session-dot" class="dot"></span><strong id="session-label">Sin conexión</strong></div>
         <span id="session-host" class="session-host">Tu aula virtual</span>
+        <button id="change-session" class="plain-light" type="button" hidden>Cambiar sesión</button>
         <button id="disconnect" class="plain-light" type="button" hidden>Desconectar</button>
       </div>
     </aside>
 
     <main class="workspace" id="workspace">
-      <header class="topbar">
-        <div id="page-label" class="page-label">Cursos</div>
-        <button id="change-session" class="quiet" type="button" hidden><span class="icon icon-link" aria-hidden="true"></span>Cambiar sesión</button>
-      </header>
-
       <section id="library" aria-label="Cursos">
         <section class="hero">
           <div class="hero-copy">
@@ -74,16 +79,6 @@
         </div>
 
         <div id="catalog" hidden>
-          <section class="panel destination-panel">
-            <div>
-              <label for="target">Carpeta de descargas</label>
-              <div class="destination-input"><span class="icon icon-folder" aria-hidden="true"></span><input id="target" placeholder="Selecciona una carpeta" spellcheck="false"></div>
-            </div>
-            <div class="destination-actions">
-              <button id="choose-folder" class="secondary" type="button">Elegir carpeta</button>
-              <button id="open-folder" class="quiet" type="button">Abrir</button>
-            </div>
-          </section>
           <p id="catalog-warning" class="inline-warning" hidden></p>
           <div class="library-layout">
             <section class="panel course-panel" aria-labelledby="courses-title">

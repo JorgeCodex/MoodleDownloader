@@ -439,6 +439,13 @@ $("select-visible").addEventListener("change", (event) => {
 document.querySelectorAll(".nav-button").forEach((node) => {
   node.addEventListener("click", () => selectView(node.dataset.view));
 });
+const sessionHelp = $("session-help");
+document.querySelectorAll('[aria-controls="session-help"]').forEach((trigger) => {
+  trigger.addEventListener("click", () => sessionHelp.showModal());
+});
+$("close-help").addEventListener("click", () => sessionHelp.close());
+sessionHelp.addEventListener("close", () => sessionHelp.querySelector("video").pause());
+
 $("connect-form").addEventListener("submit", (event) => {
   event.preventDefault();
   if (state.mode) return;

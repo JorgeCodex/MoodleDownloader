@@ -14,6 +14,7 @@
       <nav aria-label="Navegación">
         <button class="nav-button current" data-view="library" aria-current="page"><span class="icon icon-grid" aria-hidden="true"></span>Cursos</button>
         <button class="nav-button" data-view="activity"><span class="icon icon-clock" aria-hidden="true"></span>Actividad</button>
+        <button type="button" aria-haspopup="dialog" aria-controls="session-help" class="nav-button"><span aria-hidden="true">?</span>Ayuda</button>
       </nav>
       <section class="settings-panel" aria-labelledby="settings-title">
         <h2 id="settings-title">Configuraciones</h2>
@@ -60,6 +61,7 @@
               </div>
               <div class="form-actions">
                 <button id="connect" class="primary" type="submit"><span class="icon icon-link" aria-hidden="true"></span>Conectar y ver cursos</button>
+                <button type="button" aria-haspopup="dialog" aria-controls="session-help" class="secondary">Ayuda</button>
                 <button id="cancel-connect" class="quiet" type="button" hidden>Cancelar</button>
                 <button id="return-library" class="quiet" type="button" hidden>Volver a los cursos</button>
               </div>
@@ -122,5 +124,20 @@
       <button id="dismiss-job" class="quiet" type="button" hidden>Cerrar</button>
     </footer>
   </div>
+  <dialog id="session-help" class="help-panel" aria-labelledby="help-title">
+    <div class="panel-heading">
+      <h2 id="help-title">Cómo obtener MoodleSession</h2>
+      <button type="button" class="quiet" id="close-help" autofocus>Cerrar</button>
+    </div>
+    <video controls playsinline preload="metadata" aria-label="Tutorial de MoodleSession en Brave" src="/ayuda.mp4"></video>
+    <ol>
+      <li>Inicia sesión en tu aula virtual desde Brave, Chrome o Edge.</li>
+      <li>Pulsa <kbd>F12</kbd> o <kbd>Ctrl + Mayús + I</kbd>. Abre <strong>Aplicación (Application)</strong> en las herramientas del navegador.</li>
+      <li>En <strong>Almacenamiento (Storage)</strong>, despliega <strong>Cookies</strong> y selecciona el dominio de tu aula.</li>
+      <li>Busca <strong>MoodleSession</strong> y copia solo el contenido de la columna <strong>Valor (Value)</strong>.</li>
+      <li>Comprueba la dirección del aula en la app, pega el valor en <strong>MoodleSession</strong> y pulsa <strong>Conectar y ver cursos</strong>.</li>
+    </ol>
+    <p class="privacy-note">Este valor da acceso a tu sesión. Mantenlo privado. Si caduca, vuelve a iniciar sesión y repite los pasos.</p>
+  </dialog>
 </body>
 </html>

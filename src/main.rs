@@ -363,12 +363,13 @@ fn run() -> Result<()> {
                 "/" => (200, "text/html; charset=utf-8", include_bytes!("../ui/index.html")),
                 "/app.css" => (200, "text/css; charset=utf-8", include_bytes!("../ui/app.css")),
                 "/app.js" => (200, "text/javascript; charset=utf-8", include_bytes!("../ui/app.js")),
+                "/ayuda.mp4" => (200, "video/mp4", include_bytes!("../assets/ayuda.mp4")),
                 "/logo.png" => (200, "image/png", include_bytes!("../assets/logo.png")),
                 _ => (404, "text/plain; charset=utf-8", "Recurso no encontrado".as_bytes()),
             };
             Response::builder().status(status).header(header::CONTENT_TYPE, mime)
                 .header("X-Content-Type-Options", "nosniff")
-                .header("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
+                .header("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
                 .body(body.into()).unwrap()
         })
         .with_navigation_handler(|url| url == INDEX || url == APP_URL)

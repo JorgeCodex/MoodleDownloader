@@ -128,6 +128,12 @@ label { font-weight: 650; font-size: 13px; }
 .quiet { color: var(--green-dark); background: transparent; }
 .help-panel { background: #e8f3ed; border-color: #d4e7dc; }
 .help-mark { --icon-size: 35px; display: grid !important; background: #d1eade; color: #15614e; border-radius: 9px; margin-bottom: 12px; }
+#session-help {
+  width: min(720px, 92vw); max-height: 90vh; padding: 22px 26px;
+  border: 0; border-radius: 16px; color: var(--ink); background: var(--paper);
+}
+#session-help::backdrop { background: rgb(9 32 26 / 65%); }
+#session-help video { display: block; width: 100%; aspect-ratio: 240 / 127; margin: 14px 0; border-radius: 10px; }
 .help-panel ol { margin: 0; padding-left: 20px; font-size: 13px; color: #354d44; line-height: 1.48; }
 .help-panel li { padding-left: 3px; margin-bottom: 8px; }
 .help-panel li::marker { color: #176b54; font-weight: 700; }

@@ -94,6 +94,9 @@ impl<'a, F: Fn(Update)> Export<'a, F> {
                 section.id
             ));
             for item in &section.items {
+                if item.kind == "forum" && item_filter.is_none() {
+                    continue;
+                }
                 let key = format!("{}/{}", section.id, item.id);
                 if item_filter.is_some_and(|filter| filter != key) {
                     continue;

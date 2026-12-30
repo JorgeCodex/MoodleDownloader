@@ -396,7 +396,9 @@ impl<'a, F: Fn(Update)> Export<'a, F> {
         let summary = doc.select("table.quizreviewsummary").html();
         let mut content = summary.to_string();
         for question in questions.nodes() {
-            content.push_str(&question.html());
+            let qdoc = Document::fragment(question.html());
+            qdoc.select(".questionflag, .im-controls, .submitbtns").remove();
+            content.push_str(&qdoc.root().inner_html());
         }
         let html_name = format!("Revisión {attempt}.html");
         self.snapshot(

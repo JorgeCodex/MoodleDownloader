@@ -277,17 +277,79 @@ impl<'a, F: Fn(Update)> Export<'a, F> {
             _ => "#intro, #region-main .activity-description",
         };
         let content = doc.select_single(selector).inner_html();
-        let file_name = if item.kind == "assign" {
-            "Instrucciones.html"
-        } else {
-            "Contenido.html"
-        };
-        self.snapshot(dir, file_name, &item.name, &page.url, &content)
-            .await?;
         if item.kind == "assign" {
+            let frag = Document::fragment(content);
+            frag.select("script, style, svg, .accesshide, .sr-only, .visually-hidden")
+                .remove();
+            let assets_dir = dir.join("Adjuntos");
+            let mut tried = HashSet::new();
+            for node in frag
+                .select("a[href*='pluginfile.php'], img[src], img[data-src]")
+                .nodes()
+            {
+                for (attr, href) in relevant_assets(node) {
+                    let Some(url) = moodle::resolve(&page.url, &href) else {
+                        continue;
+                    };
+                    if !self.session.owns(&url)
+                        || (attr == "href" && !url.path().contains("/pluginfile.php/"))
+                        || !tried.insert(url.clone())
+                    {
+                        continue;
+                    }
+                    let _ = self.save_asset(&assets_dir, &url, "Adjunto").await?;
+                }
+            }
+            let text = clean_text(&frag.text());
+            let mut md = format!(
+                "# {}\n\n[Abrir en Moodle]({})\n",
+                item.name,
+                printable_url(&page.url)
+            );
+            if !text.is_empty() {
+                md.push('\n');
+                md.push_str(&text);
+                md.push('\n');
+            }
+            let saved = storage::save(dir, "Instrucciones.md", md.as_bytes())?;
+            self.record(&saved);
             if let Err(error) = self.assignment_submission(dir, &doc, &page.url).await {
                 self.error("Entrega del estudiante", error)?;
             }
+        } else if item.kind == "quiz" {
+            let main_html = doc.select_single("#region-main").inner_html();
+            let qdoc = Document::fragment(main_html);
+            qdoc.select(".submitbtns, .questionflag, .im-controls, .activity-header .completion-info")
+                .remove();
+            let temp_html = ".quiz-overview.tmp.html";
+            self.snapshot(
+                dir,
+                temp_html,
+                &item.name,
+                &page.url,
+                &qdoc.root().inner_html(),
+            )
+            .await?;
+            let html_path = dir.join(temp_html);
+            let pdf_name = format!("{}.pdf", component(&item.name, 60));
+            let pdf_path = dir.join(&pdf_name);
+            match print_html_to_pdf(&html_path, &pdf_path) {
+                Ok(bytes) => {
+                    let _ = std::fs::remove_file(&html_path);
+                    self.report.saved += 1;
+                    self.report.bytes += bytes;
+                    self.message("saved", pdf_name);
+                }
+                Err(error) => {
+                    self.message(
+                        "info",
+                        format!("No se pudo generar {pdf_name} ({error}). Se conservó la versión HTML."),
+                    );
+                }
+            }
+        } else {
+            self.snapshot(dir, "Contenido.html", &item.name, &page.url, &content)
+                .await?;
         }
         if item.kind == "quiz" {
             let mut attempts = HashSet::new();
@@ -422,6 +484,7 @@ impl<'a, F: Fn(Update)> Export<'a, F> {
         let pdf_path = dir.join(&pdf_name);
         match print_html_to_pdf(&html_path, &pdf_path) {
             Ok(bytes) => {
+                let _ = std::fs::remove_file(&html_path);
                 self.report.saved += 1;
                 self.report.bytes += bytes;
                 self.message("saved", pdf_name);

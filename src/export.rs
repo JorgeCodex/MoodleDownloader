@@ -77,11 +77,7 @@ impl<'a, F: Fn(Update)> Export<'a, F> {
         root: &Path,
         item_filter: Option<&str>,
     ) -> Result<()> {
-        let course_dir = root.join(format!(
-            "[{}] {}",
-            detail.course.id,
-            component(&detail.course.name, 67)
-        ));
+        let course_dir = root.join(component(&detail.course.name, 67));
         self.message("course", &detail.course.name);
         if item_filter.is_none() {
             for warning in &detail.warnings {

@@ -102,8 +102,12 @@ impl<'a, F: Fn(Update)> Export<'a, F> {
                     continue;
                 }
                 matched = true;
-                let item_dir =
-                    section_dir.join(format!("{} [{}]", component(&item.name, 43), item.id));
+                let item_dir = match item.kind.as_str() {
+                    "assign" | "page" | "quiz" | "book" | "folder" => {
+                        section_dir.join(format!("{} [{}]", component(&item.name, 43), item.id))
+                    }
+                    _ => section_dir.clone(),
+                };
                 self.message("item", &item.name);
                 if let Err(error) = self.item(item, &item_dir).await {
                     self.error(&item.name, error)?;
@@ -129,14 +133,19 @@ impl<'a, F: Fn(Update)> Export<'a, F> {
             "folder" => self.folder(item, dir).await,
             "assign" | "page" | "quiz" | "book" => self.activity(item, dir).await,
             "contenido" => {
-                self.snapshot(
-                    dir,
-                    "Contenido.html",
-                    &item.name,
-                    &item.url,
-                    item.content.as_deref().unwrap_or(""),
-                )
-                .await
+                let raw = item.content.as_deref().unwrap_or("");
+                let doc = Document::fragment(raw);
+                doc.select("script, style, svg, .accesshide, .sr-only, .visually-hidden")
+                    .remove();
+                let text = clean_text(&doc.text());
+                if text.is_empty() {
+                    return Ok(());
+                }
+                let md = format!("# {}\n\n{}\n", item.name, text);
+                let filename = format!("{}.md", component(&item.name, 60));
+                let saved = storage::save(dir, &filename, md.as_bytes())?;
+                self.record(&saved);
+                Ok(())
             }
             "url" => {
                 let url = match self

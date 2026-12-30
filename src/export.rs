@@ -276,6 +276,11 @@ impl<'a, F: Fn(Update)> Export<'a, F> {
         };
         self.snapshot(dir, file_name, &item.name, &page.url, &content)
             .await?;
+        if item.kind == "assign" {
+            if let Err(error) = self.assignment_submission(dir, &doc, &page.url).await {
+                self.error("Entrega del estudiante", error)?;
+            }
+        }
         if item.kind == "quiz" {
             let mut attempts = HashSet::new();
             for anchor in doc
@@ -339,6 +344,38 @@ impl<'a, F: Fn(Update)> Export<'a, F> {
         Ok(())
     }
 
+    async fn assignment_submission(
+        &mut self,
+        dir: &Path,
+        doc: &Document,
+        base: &Url,
+    ) -> Result<()> {
+        let selector = concat!(
+            ".submissionstatustable a[href*='pluginfile.php'], ",
+            ".submissionsummarytable a[href*='pluginfile.php'], ",
+            ".fileuploadsubmission a[href*='pluginfile.php'], ",
+            ".feedbacktable a[href*='pluginfile.php'], ",
+            "a[href*='assignsubmission_file'], ",
+            "a[href*='assignfeedback_file']"
+        );
+        let mut files = HashSet::new();
+        for node in doc.select(selector).nodes() {
+            let Some(url) = moodle::resolve(base, &node.attr_or("href", "")) else {
+                continue;
+            };
+            if self.session.owns(&url) && url.path().contains("/pluginfile.php/") {
+                files.insert(url);
+            }
+        }
+        if !files.is_empty() {
+            let submission_dir = dir.join("Entrega");
+            for url in files {
+                self.save_asset(&submission_dir, &url, "Entrega").await?;
+            }
+        }
+        Ok(())
+    }
+
     async fn review(&mut self, dir: &Path, item: &Item, mut url: Url, attempt: u64) -> Result<()> {
         let pairs = url
             .query_pairs()
@@ -361,14 +398,32 @@ impl<'a, F: Fn(Update)> Export<'a, F> {
         for question in questions.nodes() {
             content.push_str(&question.html());
         }
+        let html_name = format!("Revisión {attempt}.html");
         self.snapshot(
             dir,
-            &format!("Revisión {attempt}.html"),
+            &html_name,
             &format!("{} · Revisión", item.name),
             &page.url,
             &content,
         )
-        .await
+        .await?;
+        let html_path = dir.join(&html_name);
+        let pdf_name = format!("Revisión {attempt}.pdf");
+        let pdf_path = dir.join(&pdf_name);
+        match print_html_to_pdf(&html_path, &pdf_path) {
+            Ok(bytes) => {
+                self.report.saved += 1;
+                self.report.bytes += bytes;
+                self.message("saved", pdf_name);
+            }
+            Err(error) => {
+                self.message(
+                    "info",
+                    format!("No se pudo generar {pdf_name} ({error}). Se conservó la versión HTML."),
+                );
+            }
+        }
+        Ok(())
     }
 
     fn shortcut(&mut self, dir: &Path, title: &str, url: &Url) -> Result<()> {
@@ -816,4 +871,39 @@ pub fn target_path(input: &str) -> Result<PathBuf> {
         "La carpeta de destino contiene caracteres inválidos"
     );
     Ok(path)
+}
+
+fn find_browser() -> Option<PathBuf> {
+    let candidates = [
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    ];
+    candidates.iter().map(PathBuf::from).find(|p| p.is_file())
+}
+
+fn print_html_to_pdf(html_path: &Path, pdf_path: &Path) -> Result<u64> {
+    let browser = find_browser()
+        .context("No se encontró Microsoft Edge ni Google Chrome para imprimir a PDF")?;
+    let file_url = Url::from_file_path(html_path)
+        .map_err(|_| anyhow::anyhow!("No se pudo construir la ruta del archivo HTML"))?;
+    let mut cmd = std::process::Command::new(browser);
+    cmd.arg("--headless")
+        .arg("--disable-gpu")
+        .arg("--no-pdf-header-footer")
+        .arg(format!("--print-to-pdf={}", pdf_path.to_string_lossy()))
+        .arg(file_url.as_str());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    let status = cmd
+        .status()
+        .context("No se pudo ejecutar el navegador para generar el PDF")?;
+    ensure!(status.success(), "El navegador devolvió un error al imprimir");
+    let meta = std::fs::metadata(pdf_path).context("No se generó el archivo PDF")?;
+    ensure!(meta.len() > 0, "El archivo PDF generado está vacío");
+    Ok(meta.len())
 }
